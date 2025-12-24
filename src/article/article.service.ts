@@ -1,26 +1,99 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Article } from './entities/article.entity';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
+import { QueryArticleDto } from './dto/query-article.dto';
+import { PublicUserDto } from '../user/dto/public-user.dto';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @Injectable()
 export class ArticleService {
-  create(createArticleDto: CreateArticleDto) {
-    return 'This action adds a new article';
+  constructor(
+    @InjectRepository(Article)
+    private readonly articleRepository: Repository<Article>,
+  ) {}
+
+  async create(createArticleDto: CreateArticleDto, user: PublicUserDto): Promise<Article> {
+    const article = this.articleRepository.create({
+      ...createArticleDto,
+      author: { id: user.id },
+    });
+    return this.articleRepository.save(article);
   }
 
-  findAll() {
-    return `This action returns all article`;
+  async findAll(queryDto: QueryArticleDto): Promise<{ data: Article[], total: number }> {
+    const { page, limit, sortBy, order, publicationDate, author } = queryDto;
+    const queryBuilder = this.articleRepository.createQueryBuilder('article');
+
+    queryBuilder.leftJoinAndSelect('article.author', 'author');
+    
+    if (author) {
+      queryBuilder.where('author.name = :author', { author });
+    }
+    
+    if (publicationDate) {
+      queryBuilder.andWhere('DATE(article.publicationDate) = :publicationDate', { publicationDate });
+    }
+
+    const total = await queryBuilder.getCount();
+
+    queryBuilder
+      .orderBy(`article.${sortBy}`, order)
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const data = await queryBuilder.getMany();
+    
+    return { data, total };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} article`;
+  async findMy(queryDto: PaginationQueryDto, user: PublicUserDto): Promise<{ data: Article[], total: number }> {
+    const { page, limit } = queryDto;
+    const queryBuilder = this.articleRepository.createQueryBuilder('article');
+
+    queryBuilder
+      .leftJoinAndSelect('article.author', 'author')
+      .where('author.id = :userId', { userId: user.id })
+      .orderBy('article.publicationDate', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+    
+    const total = await queryBuilder.getCount();
+    const data = await queryBuilder.getMany();
+
+    return { data, total };
   }
 
-  update(id: number, updateArticleDto: UpdateArticleDto) {
-    return `This action updates a #${id} article`;
+  async findOne(id: number): Promise<Article> {
+    const article = await this.articleRepository.findOne({
+      where: { id },
+      relations: ['author'],
+    });
+    if (!article) {
+      throw new NotFoundException(`Article with ID ${id} not found`);
+    }
+    return article;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} article`;
+  async update(id: number, updateArticleDto: UpdateArticleDto): Promise<Article> {
+    const article = await this.findOne(id); 
+
+    Object.keys(updateArticleDto).forEach(key => {
+      const value = updateArticleDto[key];
+      if (value !== undefined && value !== '') {
+        article[key] = value;
+      }
+    });
+
+    return this.articleRepository.save(article);
+  }
+
+  async remove(id: number): Promise<void> {
+    const result = await this.articleRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Article with ID ${id} not found`);
+    }
   }
 }
