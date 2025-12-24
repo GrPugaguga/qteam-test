@@ -9,7 +9,7 @@ export const AppDataSource = new DataSource({
   url: process.env.DATABASE_URL,
   synchronize: false,
   logging: process.env.NODE_ENV === 'development',
-  entities: ['dist/**/*.entity.js'],
+  entities: ['src/**/*.entity.ts'], 
   migrations: ['src/database/migrations/*.ts'],
   migrationsTableName: 'migrations',
 });
