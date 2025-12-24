@@ -4,12 +4,17 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Article } from '../article/entities/article.entity';
 
 @Injectable()
 export class UserService {
   constructor(
     @InjectRepository(User)
-    private usersRepository: Repository<User>,
+    private readonly usersRepository: Repository<User>,
+    @InjectRepository(Article)
+    private readonly articleRepository: Repository<Article>,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
@@ -24,7 +29,7 @@ export class UserService {
       if (error.code === '23505') {
         throw new ConflictException('User with this email already exists');
       }
-      throw error; 
+      throw error;
     }
   }
 
@@ -51,9 +56,17 @@ export class UserService {
   }
 
   async remove(id: number): Promise<void> {
+    const articles = await this.articleRepository.find({
+      where: { author: { id } },
+      select: ['id'],
+    });
+    const articleIds = articles.map(article => article.id);
+    
     const result = await this.usersRepository.delete(id);
     if (result.affected === 0) {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
+
+    this.eventEmitter.emit('user.deleted', { articleIds });
   }
 }

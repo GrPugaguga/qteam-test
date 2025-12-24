@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { IORedisKey } from './redis.constants';
-import { Redis } from 'ioredis';
+import { Redis, RedisKey } from 'ioredis';
 
 @Injectable()
 export class RedisService {
@@ -17,7 +17,23 @@ export class RedisService {
     return this.redisClient.set(key, value);
   }
 
-  async del(key: string): Promise<number> {
-    return this.redisClient.del(key);
+  async del(keys: RedisKey | RedisKey[]): Promise<number> {
+    const keysToDelete = Array.isArray(keys) ? keys : [keys];
+    if (keysToDelete.length === 0) {
+      return 0;
+    }
+    return this.redisClient.del(...keysToDelete);
+  }
+
+  async sadd(key: RedisKey, member: string | string[]): Promise<number> {
+    const membersToAdd = Array.isArray(member) ? member : [member];
+    if (membersToAdd.length === 0) {
+      return 0;
+    }
+    return this.redisClient.sadd(key, ...membersToAdd);
+  }
+
+  async smembers(key: RedisKey): Promise<string[]> {
+    return this.redisClient.smembers(key);
   }
 }
