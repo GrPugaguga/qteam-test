@@ -32,12 +32,15 @@ export class UserService {
     return user;
   }
 
-  async findByEmail(email: string): Promise<User | undefined> {
+  async findByEmail(email: string): Promise<User> {
     const user = await this.usersRepository.findOne({ 
       where: { email },
       select: ['id', 'name', 'email', 'createdAt', 'updatedAt', 'password'],
     });
-    return user || undefined;
+    if (!user) {
+      throw new NotFoundException(`User with email ${email} not found`);
+    }
+    return user;
   }
 
   async remove(id: number): Promise<void> {

@@ -1,26 +1,50 @@
-import { Injectable } from '@nestjs/common';
-import { CreateAuthDto } from './dto/create-auth.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { CreateUserDto } from '../user/dto/create-user.dto';
+import { User } from '../user/entities/user.entity';
+import { UserService } from '../user/user.service';
+import { JwtService } from '@nestjs/jwt';
+import { LoginResponseDto } from './dto/login-response.dto';
 
 @Injectable()
 export class AuthService {
-  create(createAuthDto: CreateAuthDto) {
-    return 'This action adds a new auth';
+  constructor(
+    private readonly userService: UserService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async validateUser(email: string, password: string): Promise<User> {
+    let user: User;
+    try {
+      user = await this.userService.findByEmail(email);
+
+      if (await bcrypt.compare(password, user.password)) {
+        const { password: _, ...result } = user;
+        return result as User;
+      }
+
+      throw new UnauthorizedException('Invalid email or password');
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw new UnauthorizedException('Invalid email or password');
+      }
+      throw error;
+    }
   }
 
-  findAll() {
-    return `This action returns all auth`;
+  async login(user: User): Promise<LoginResponseDto> {
+    const payload = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    };
+    return {
+      accessToken: this.jwtService.sign(payload),
+    };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} auth`;
-  }
-
-  update(id: number, updateAuthDto: UpdateAuthDto) {
-    return `This action updates a #${id} auth`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} auth`;
+  async register(createUserDto: CreateUserDto): Promise<LoginResponseDto> {
+    const user = await this.userService.create(createUserDto);
+    return this.login(user);
   }
 }
