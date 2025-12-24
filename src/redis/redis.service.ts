@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { IORedisKey } from './redis.module';
+import { IORedisKey } from './redis.constants';
 import { Redis } from 'ioredis';
 
 @Injectable()

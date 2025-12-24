@@ -2,8 +2,7 @@ import { Module, Global } from '@nestjs/common';
 import { RedisService } from './redis.service';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
-
-export const IORedisKey = 'IORedis';
+import { IORedisKey } from './redis.constants';
 
 @Global()
 @Module({
