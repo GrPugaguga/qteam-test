@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, BeforeInsert } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 
 @Entity({ name: 'articles' })
@@ -23,4 +23,11 @@ export class Article {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @BeforeInsert()
+  setPublicationDate() {
+    if (!this.publicationDate) {
+      this.publicationDate = new Date();
+    }
+  }
 }

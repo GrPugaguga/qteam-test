@@ -24,7 +24,7 @@ export class ArticleService {
   }
 
   async findAll(queryDto: QueryArticleDto): Promise<{ data: Article[], total: number }> {
-    const { page, limit, sortBy, order, publicationDate, author } = queryDto;
+    const { page, limit, sortBy, order, publishedAfter, publishedBefore, author } = queryDto;
     const queryBuilder = this.articleRepository.createQueryBuilder('article');
 
     queryBuilder.leftJoinAndSelect('article.author', 'author');
@@ -33,8 +33,14 @@ export class ArticleService {
       queryBuilder.where('author.name = :author', { author });
     }
     
-    if (publicationDate) {
-      queryBuilder.andWhere('DATE(article.publicationDate) = :publicationDate', { publicationDate });
+    if (publishedAfter) {
+      queryBuilder.andWhere('article.publicationDate >= :publishedAfter', { publishedAfter });
+    }
+
+    if (publishedBefore) {
+      const nextDay = new Date(publishedBefore);
+      nextDay.setDate(nextDay.getDate() + 1);
+      queryBuilder.andWhere('article.publicationDate < :nextDay', { nextDay });
     }
 
     const total = await queryBuilder.getCount();
