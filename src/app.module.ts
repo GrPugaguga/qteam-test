@@ -5,6 +5,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { validate } from '../env.validation';
 import { RedisModule } from './redis/redis.module';
+import { ArticleModule } from './article/article.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -24,6 +26,8 @@ import { RedisModule } from './redis/redis.module';
       }),
     }),
     RedisModule,
+    ArticleModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [AppService],
