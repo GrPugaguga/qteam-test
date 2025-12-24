@@ -7,6 +7,7 @@ import { validate } from '../env.validation';
 import { RedisModule } from './redis/redis.module';
 import { ArticleModule } from './article/article.module';
 import { UserModule } from './user/user.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { UserModule } from './user/user.module';
     RedisModule,
     ArticleModule,
     UserModule,
+    AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],
