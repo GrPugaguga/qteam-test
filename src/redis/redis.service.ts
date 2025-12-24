@@ -1,26 +1,23 @@
-import { Injectable } from '@nestjs/common';
-import { CreateRediDto } from './dto/create-redi.dto';
-import { UpdateRediDto } from './dto/update-redi.dto';
+import { Inject, Injectable } from '@nestjs/common';
+import { IORedisKey } from './redis.module';
+import { Redis } from 'ioredis';
 
 @Injectable()
 export class RedisService {
-  create(createRediDto: CreateRediDto) {
-    return 'This action adds a new redi';
+  constructor(@Inject(IORedisKey) private readonly redisClient: Redis) {}
+
+  async get(key: string): Promise<string | null> {
+    return this.redisClient.get(key);
   }
 
-  findAll() {
-    return `This action returns all redis`;
+  async set(key: string, value: string, ttl?: number): Promise<'OK'> {
+    if (ttl) {
+      return this.redisClient.set(key, value, 'EX', ttl);
+    }
+    return this.redisClient.set(key, value);
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} redi`;
-  }
-
-  update(id: number, updateRediDto: UpdateRediDto) {
-    return `This action updates a #${id} redi`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} redi`;
+  async del(key: string): Promise<number> {
+    return this.redisClient.del(key);
   }
 }

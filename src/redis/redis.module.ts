@@ -1,9 +1,34 @@
-import { Module } from '@nestjs/common';
+import { Module, Global } from '@nestjs/common';
 import { RedisService } from './redis.service';
-import { RedisController } from './redis.controller';
+import { ConfigService } from '@nestjs/config';
+import Redis from 'ioredis';
 
+export const IORedisKey = 'IORedis';
+
+@Global()
 @Module({
-  controllers: [RedisController],
-  providers: [RedisService],
+  providers: [
+    RedisService,
+    {
+      provide: IORedisKey,
+      useFactory: (configService: ConfigService) => {
+        const client = new Redis({
+          host: configService.get('REDIS_HOST'),
+          port: configService.get('REDIS_PORT'),
+        });
+
+        client.on('connect', () => {
+          console.log('[Redis] Connected');
+        });
+        client.on('error', (err) => {
+          console.error('[Redis] Connection error:', err);
+        });
+
+        return client;
+      },
+      inject: [ConfigService],
+    },
+  ],
+  exports: [RedisService],
 })
 export class RedisModule {}
