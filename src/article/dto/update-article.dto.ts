@@ -9,10 +9,15 @@ export class UpdateArticleDto extends PartialType(CreateArticleDto) {
   @IsString()
   title?: string;
 
-  @ApiPropertyOptional({ description: 'The new content of the article' })
+  @ApiPropertyOptional({ description: 'The new description of the article' })
   @IsOptional()
   @IsString()
   description?: string;
+
+  @ApiPropertyOptional({ description: 'The new full content of the article' })
+  @IsOptional()
+  @IsString()
+  content?: string;
 
   @ApiPropertyOptional({ description: 'The new publication date for the article' })
   @IsOptional()

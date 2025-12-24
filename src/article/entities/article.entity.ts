@@ -12,6 +12,9 @@ export class Article {
   @Column('text')
   description: string;
 
+  @Column('text')
+  content: string;
+
   @Column({ type: 'timestamp with time zone' })
   publicationDate: Date;
 
