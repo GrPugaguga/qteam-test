@@ -20,7 +20,7 @@ export class QueryArticleDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({
     description: 'Filter for articles published on or after this date',
-    example: '2025-12-25',
+    example: '2024-12-25',
   })
   @IsOptional()
   @IsDateString()
@@ -28,7 +28,7 @@ export class QueryArticleDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({
     description: 'Filter for articles published on or before this date',
-    example: '2026-01-01',
+    example: '2026-10-01',
   })
   @IsOptional()
   @IsDateString()

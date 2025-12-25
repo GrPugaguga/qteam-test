@@ -18,7 +18,7 @@ export class Article {
   @Column({ type: 'timestamp with time zone' })
   publicationDate: Date;
 
-  @ManyToOne(() => User, (user) => user.articles, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, (user) => user.articles, { onDelete: 'CASCADE', nullable: false })
   author: User;
 
   @CreateDateColumn()
