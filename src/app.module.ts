@@ -25,7 +25,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
         type: 'postgres',
         url: configService.get('DATABASE_URL'),
         autoLoadEntities: true,
-        synchronize: configService.get('NODE_ENV') === 'development', 
+        synchronize: false,
       }),
     }),
     RedisModule,
