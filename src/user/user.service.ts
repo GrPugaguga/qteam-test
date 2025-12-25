@@ -56,17 +56,18 @@ export class UserService {
   }
 
   async remove(id: number): Promise<void> {
+    const deleteResult = await this.usersRepository.delete(id);
+    if (deleteResult.affected === 0) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
     const articles = await this.articleRepository.find({
       where: { author: { id } },
       select: ['id'],
     });
-    const articleIds = articles.map(article => article.id);
     
-    const result = await this.usersRepository.delete(id);
-    if (result.affected === 0) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-
+    const articleIds = articles ? articles.map(article => article.id) : [];
+    
     this.eventEmitter.emit('user.deleted', { articleIds });
   }
 }
